@@ -2409,11 +2409,14 @@ def _want_large_head_paged_verify(attn_selector_config) -> bool:
     ):
         return False
 
-    if config.backend == "fa4" and util.find_spec("flash_attn_npu_4") is None:
-        raise RuntimeError(
-            "large_head_paged_verify_config.backend='fa4' requires flash-attention-npu v4, "
-            "but the 'flash_attn_npu_4' package is not importable."
-        )
+    if config.backend == "fa4":
+        from vllm_ascend.attention.flash_attention_v4 import fa4_available
+
+        if not fa4_available():
+            raise RuntimeError(
+                "large_head_paged_verify_config.backend='fa4' requires flash-attention-npu v4, "
+                "but the 'flash_attn_npu_4' package is not importable."
+            )
     return not is_950()
 
 
